@@ -1181,7 +1181,8 @@ function chizNf() {
     <div class="blok kpi"><span class="lbl">Oy boshidan</span><span class="num" style="color:${H.oySof >= 0 ? YASHIL : QIZIL}">${H.oySof >= 0 ? "+" : "−"}${N("nn", Math.abs(H.oySof))}</span><span class="sub">${H.bosh ? `01.${esc(H.bosh.s.slice(3, 5))} da <b style="color:#fff">${fmt(H.bosh.a)}</b> edi` : `<b style="color:${YASHIL}">+${fmt(H.K)}</b> kirdi · <b style="color:${QIZIL}">−${fmt(H.C)}</b> chiqdi`}</span></div>
     <div class="blok kpi"><span class="lbl">O'chib ketgan</span><span class="num" style="color:${XIRA}">${N("no", H.O)}</span><span class="sub">shu oy SBMS'dan yo'qolgan</span></div>
     ${D.kirim && D.kirim.bor ? (() => { const q = D.kirim.bugun || {}; return `<div class="blok kpi" onclick="qismTanla('kirim')" style="cursor:pointer;border-color:rgba(52,211,153,.45)"><span class="lbl" style="color:${YASHIL};white-space:nowrap">➕ Bugun qo'shildi →</span><span class="num" style="color:${YASHIL}">${N("nkq", q.n || 0)}</span><span class="sub" style="white-space:nowrap">${q.toliq ? `🛡${fmt(q.saqlab)} ↩${fmt(q.qaytdi)} 💤${fmt(q.nofaol)} 🆕${fmt(q.sotuv)}` : "AAB'ga kirgan va to'laganlar"}</span></div>`; })() : ""}
-    <div class="blok kpi"><span class="lbl">Xodimlarga berilgan</span>${B ? `<span class="num" style="font-size:64px">${N("nb", B.aab)}<span style="font-size:28px;color:${XIRA}"> / ${fmt(B.jami)}</span></span><span class="sub"><b style="color:${YASHIL}">${pct(B.aab, B.jami)}%</b> AAB'ga o'tdi · ${B.xodimlar} xodim</span>` : `<span style="font-size:26px;color:${XIRA}">ro'yxat yuklanmagan</span><span></span>`}</div>
+    ${D.och && D.och.bor ? (() => { const h = ochBugunHol(); return `<div class="blok kpi" onclick="qismTanla('och')" style="cursor:pointer;border-color:rgba(255,196,0,.45)"><span class="lbl" style="color:${SARIQ};white-space:nowrap">⏳ Bugun o'chadi →</span><span class="num" style="color:${SARIQ}">${N("noc", h.n)}</span><span class="sub" style="white-space:nowrap"><b style="color:${YASHIL}">✓ ${fmt(h.t)}</b> · <b style="color:${QIZIL}">✕ ${fmt(h.c)}</b> · <b style="color:${SOTUV}">⏳ ${fmt(h.k)}</b></span></div>`; })()
+      : `<div class="blok kpi" onclick="qismTanla('och')" style="cursor:pointer"><span class="lbl">⏳ O'chadiganlar</span><span class="num" style="color:${XIRA}">—</span><span class="sub">ro'yxat yuklanmagan</span></div>`}
   </section>
   <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 700px;gap:28px;min-height:0">
     <div style="display:flex;flex-direction:column;gap:28px;min-width:0;min-height:0">
@@ -1215,14 +1216,17 @@ function chizNf() {
       </section>
     </div>
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;min-height:0">
-      <div class="sarl">TOP 10 xodim</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">nofaol ro'yxatdan AAB'ga o'tkazganlar</div>
-      <div style="display:flex;flex-direction:column;justify-content:${B && B.top.length >= 6 ? "space-between" : "flex-start"};flex:1;min-height:0">
-        ${B && B.top.length ? B.top.slice(0, ochHolat(H.rk) ? 7 : 10).map((o, i) => `<div style="display:flex;align-items:center;gap:16px;padding:2px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
-            <span style="width:40px;height:40px;border-radius:12px;background:${i < 3 ? MEDAL[i][0] : "#01275F"};color:${i < 3 ? MEDAL[i][1] : XIRA};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex-shrink:0">${i + 1}</span>
-            <div style="flex:1;min-width:0"><div class="ell" style="font-size:24px;font-weight:${i < 3 ? 700 : 600}">${esc(o.nom)}</div>
-              <div class="bar" style="height:7px;margin-top:6px"><div style="width:0;background:${i < 3 ? NOFAOL : "#1B3F9E"}" data-w="${(o.aab * 100 / maxTop).toFixed(0)}"></div></div></div>
-            <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:28px;line-height:1">${o.aab}</div><div style="font-size:17px;color:${XIRA}">/ ${o.jami} · ${pct(o.aab, o.jami)}%${o.m30 ? ` · <span style="color:${YASHIL}" title="30 kuni o'tganlardan to'lovni davom ettirganlar">💳 ${o.tol}/${o.m30}</span>` : ""}</div></div></div>`).join("")
-          : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun xodimlarga nofaol ro'yxat hali berilmagan.</div>`}
+      <div class="sarl">Tekshiruvlar</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">har SBMS tekshirish faylida AAB o'sdimi, kamaydimi</div>
+      <div style="display:flex;flex-direction:column;justify-content:flex-start;flex:1;min-height:0;overflow:hidden">
+        ${tarix.length ? tarix.map((e, i) => ({ e, p: i ? tarix[i - 1] : null })).reverse().slice(0, ochHolat(H.rk) ? 7 : 9).map(({ e, p }, i) => {
+          const d = p ? e.a - p.a : null, rang = d === null ? XIRA : d > 0 ? YASHIL : d < 0 ? QIZIL : XIRA;
+          const holat = e.bosh ? "oy boshidagi holat" : d === null ? "oyning birinchi tekshiruvi" : d > 0 ? `▲ o'sdi` : d < 0 ? `▼ kamaydi` : "o'zgarmadi";
+          return `<div style="display:flex;align-items:center;gap:16px;padding:10px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
+            <div style="width:118px;flex-shrink:0"><div style="font-size:26px;font-weight:800;line-height:1.1">${esc(e.s.slice(0, 5))}</div><div style="font-size:18px;color:${XIRA}">${esc(e.v || "")}</div></div>
+            <div style="flex:1;min-width:0"><div style="font-size:28px;font-weight:900;line-height:1.1">${fmt(e.a)} <span style="font-size:18px;font-weight:600;color:${XIRA}">AAB</span></div>
+              <div class="ell" style="font-size:19px;color:#C5D6F0">${!e.bosh && p && (e.k || 0) < e.a / 2 ? `<span style="color:${YASHIL}">+${fmt(e.k || 0)}</span> kirdi · <span style="color:${QIZIL}">−${fmt(e.c || 0)}</span> chiqdi` : !e.bosh && p ? `${esc(p.s.slice(0, 5))} dagi ${fmt(p.a)} ga nisbatan` : `jami abonent ${fmt(e.j || 0)}`}</div></div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:30px;line-height:1;color:${rang}">${d === null ? "—" : ishora(d)}</div><div style="font-size:18px;color:${rang}">${holat}</div></div></div>`; }).join("")
+          : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun hali tekshirish fayli yuklanmagan.</div>`}
       </div>
       ${kerakQuti(H.rk, "AAB", T ? H.sof : null, `Kunlik sof (${esc(nfDavr(T))}): ${ishora(H.sof)}`, ochQator(H.rk, true))}
     </section>
