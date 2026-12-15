@@ -1200,6 +1200,9 @@ function chizNf() {
       <div>${H.F.xato ? "Nofaol ma'lumotini olib bo'lmadi.</div><div>" : `${oyIzoh()} uchun nofaol ma'lumoti hali yo'q.</div><div><span style="font-size:28px;color:${XIRA}">Botda: 📥 Fayl yuklash → 🔍 Tekshirish fayli</span>`}</div></section>`;
     return jonlantir();
   }
+  // Tekshiruvlar paneli: har bir tekshiruv alohida (botdagi ro'yxat), oy boshi yozuvi bilan; bo'lmasa — kunlik tarix
+  const oyT = (x) => String(x.s || "").slice(3), tkOy = ((H.F.tk) || []).filter((x) => tarix.length && oyT(x) === oyT(tarix[tarix.length - 1]));
+  const TK = tkOy.length ? (tarix[0] && tarix[0].bosh ? [tarix[0]] : []).concat(tkOy) : tarix;
   const f = reja ? pct(a, reja) : 0, maxTop = Math.max(1, ...((B && B.top) || []).map((x) => x.aab));
   stage.innerHTML = (YY ? GIRLANDA : "") + tepa(`${esc(D.boglama || "Bog'lama")} · nofaol AAB`, `${oyIzoh()} · oxirgi SBMS tekshiruvi ${T ? `${esc(T.s.slice(0, 5))} ${esc(T.v || "")}` : "—"} · ${tm.map(esc).join(", ")}`) + `
   <section style="display:grid;grid-template-columns:1.3fr repeat(${D.kirim && D.kirim.bor ? 7 : 6},minmax(0,1fr));gap:18px;flex-shrink:0" class="kpi8">
@@ -1251,13 +1254,13 @@ function chizNf() {
     <section class="blok" style="padding:28px 32px;display:flex;flex-direction:column;min-height:0">
       <div class="sarl">Tekshiruvlar</div><div style="font-size:21px;color:${XIRA};margin:2px 0 8px">har SBMS tekshirish faylida AAB o'sdimi, kamaydimi</div>
       <div style="display:flex;flex-direction:column;justify-content:flex-start;flex:1;min-height:0;overflow:hidden">
-        ${tarix.length ? tarix.map((e, i) => ({ e, p: i ? tarix[i - 1] : null })).reverse().slice(0, ochHolat(H.rk) ? 7 : 9).map(({ e, p }, i) => {
+        ${TK.length ? TK.map((e, i) => ({ e, p: i ? TK[i - 1] : null })).reverse().slice(0, ochHolat(H.rk) ? 7 : 9).map(({ e, p }, i) => {
           const d = p ? e.a - p.a : null, rang = d === null ? XIRA : d > 0 ? YASHIL : d < 0 ? QIZIL : XIRA;
           const holat = e.bosh ? "oy boshidagi holat" : d === null ? "oyning birinchi tekshiruvi" : d > 0 ? `▲ o'sdi` : d < 0 ? `▼ kamaydi` : "o'zgarmadi";
           return `<div style="display:flex;align-items:center;gap:16px;padding:10px 0;${i ? "border-top:1px solid #0A3270;" : ""}">
             <div style="width:118px;flex-shrink:0"><div style="font-size:26px;font-weight:800;line-height:1.1">${esc(e.s.slice(0, 5))}</div><div style="font-size:18px;color:${XIRA}">${esc(e.v || "")}</div></div>
             <div style="flex:1;min-width:0"><div style="font-size:28px;font-weight:900;line-height:1.1">${fmt(e.a)} <span style="font-size:18px;font-weight:600;color:${XIRA}">AAB</span></div>
-              <div class="ell" style="font-size:19px;color:#C5D6F0">${!e.bosh && p && (e.k || 0) < e.a / 2 ? `<span style="color:${YASHIL}">+${fmt(e.k || 0)}</span> kirdi · <span style="color:${QIZIL}">−${fmt(e.c || 0)}</span> chiqdi` : !e.bosh && p ? `${esc(p.s.slice(0, 5))} dagi ${fmt(p.a)} ga nisbatan` : `jami abonent ${fmt(e.j || 0)}`}</div></div>
+              <div class="ell" style="font-size:19px;color:#C5D6F0">${!e.bosh && p ? `${esc(p.s.slice(0, 5))}${p.v ? " " + esc(p.v) : ""} dagi ${fmt(p.a)} ga nisbatan` : `jami abonent ${fmt(e.j || 0)}`}</div></div>
             <div style="text-align:right;flex-shrink:0"><div style="font-weight:900;font-size:30px;line-height:1;color:${rang}">${d === null ? "—" : ishora(d)}</div><div style="font-size:18px;color:${rang}">${holat}</div></div></div>`; }).join("")
           : `<div style="color:${XIRA};font-size:26px;margin-top:20px">${oyIzoh()} uchun hali tekshirish fayli yuklanmagan.</div>`}
       </div>
