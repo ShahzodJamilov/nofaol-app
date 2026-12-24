@@ -1499,20 +1499,35 @@ function chizNz() {
       <section class="blok" style="padding:26px 36px;display:flex;flex-direction:column;gap:12px;min-height:0">${txSar("Bugungi Soatlar", "me'yor — har soatda rasm + lokatsiya · ½ bittasi yo'q · ✕ hisobot yo'q", L.length > 12 ? "nzR" : "")}
         <div style="display:grid;${g};font-size:20px;color:${XIRA};text-align:center;padding-right:8px"><span style="text-align:left">Nazoratchi</span>${H.S.map((s) => `<span>${s}–${s + 1}</span>`).join("")}<span>Bugun</span><span>Oy</span></div>
         ${txRoyxat("nzR", L.map((n) => `<div style="display:grid;${g};padding:8px 8px 8px 0;border-top:1px solid #0A3270"><div style="min-width:0"><div class="ell" style="font-size:25px;font-weight:700"><span style="color:${n.rang}">●</span> ${esc(n.ism)}</div><div class="ell" style="font-size:19px;color:${XIRA}">${esc(n.tm)}${n.ids.length ? n.ox ? ` · oxirgi ${p2(n.ox.v.getHours())}:${p2(n.ox.v.getMinutes())}` : " · bugun yozmagan" : " · Telegram'i topilmagan"}</div></div>${H.S.map((s) => kv(n, s)).join("")}<b style="font-size:26px;text-align:center">${n.bu.j ? n.bu.f + "%" : "—"}</b><b style="font-size:26px;text-align:center;color:${n.oy.f >= 80 ? YASHIL : n.oy.f >= 50 ? SARIQ : QIZIL}">${n.oy.f}%</b></div>`).join(""))}</section>
-      <section class="blok" style="padding:26px 36px;display:flex;flex-direction:column;gap:14px;min-height:0">${txSar("🗺 Bugungi Yo'llar", H.R.some((r) => r.geo) ? "har nuqta — bitta lokatsiya" : "bugun lokatsiya hali yo'q")}<div id="nzXar" style="flex:1;min-height:0;border-radius:20px;overflow:hidden;background:#01275F"></div></section></div>`; });
+      <section class="blok" style="padding:26px 36px;display:flex;flex-direction:column;gap:14px;min-height:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-shrink:0">${txSar("🗺 Bugungi Yo'llar", H.R.some((r) => r.geo) ? "surish mumkin · nuqta bosilsa — kim va qachon" : "bugun lokatsiya hali yo'q")}
+        <span style="display:flex;gap:10px;flex-shrink:0"><button class="surTug" title="Yaqinlashtirish" onclick="nzZoom(1)">＋</button><button class="surTug" title="Uzoqlashtirish" onclick="nzZoom(-1)">−</button><button class="surTug" title="Hammasini ko'rsatish" onclick="nzHammasi()">⤢</button></span></div><div id="nzXar" style="flex:1;min-height:0;border-radius:20px;overflow:hidden;background:#01275F"></div></section></div>`; });
 }
 let NZL = null;
 function nzXarita() {   // Leaflet faqat shu ekran ochilganda yuklanadi
   const e = $("nzXar"), H = nzHisob(); if (!e || !H) return;
   if (!window.L) { if (!NZL) { NZL = 1; const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(c);
     const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload = () => { if (QISM === "nz") nzXarita(); }; s.onerror = () => { NZL = null; const x = $("nzXar"); if (x) x.innerHTML = `<div style="padding:40px;font-size:26px;color:${XIRA}">Xarita yuklanmadi (internet)</div>`; }; document.head.append(s); } return; }
-  if (nzXarita.m) { nzXarita.m.remove(); nzXarita.m = null; }
-  const m = (nzXarita.m = window.L.map(e, { zoomControl: false, attributionControl: true, fadeAnimation: false, zoomAnimation: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false }));
-  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(m);
-  const P = []; H.nz.forEach((n) => { const G = H.R.filter((r) => r.n.ism === n.ism && r.geo).map((r) => [r.lat, r.lon]); if (!G.length) return; P.push(...G);
-    window.L.polyline(G, { color: n.rang, weight: 5, opacity: .85 }).addTo(m); G.forEach((g, i) => window.L.circleMarker(g, { radius: i === G.length - 1 ? 12 : 6, color: "#001431", weight: 2, fillColor: n.rang, fillOpacity: 1 }).addTo(m)); });
-  if (P.length) m.fitBounds(P, { padding: [50, 50], maxZoom: 14 }); else m.setView([40.09, 64.57], 10);
+  // Xarita bir marta yaratiladi va ekran qayta chizilganda o'sha elementning o'zi qaytariladi — surilgan joyi va masshtabi saqlanadi
+  const X = nzXarita; let yangi = false;
+  if (!X.el) {
+    yangi = true; X.el = document.createElement("div"); X.el.style.cssText = "width:100%;height:100%;background:#01275F"; e.append(X.el);
+    X.m = window.L.map(X.el, { zoomControl: false, zoomSnap: .5, wheelPxPerZoomLevel: 90 });
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(X.m);
+    X.q = window.L.layerGroup().addTo(X.m); X.m.on("dragstart zoomstart", () => { if (!X.oz) X.qol = true; });
+  } else { e.append(X.el); X.m.invalidateSize({ pan: false }); }
+  X.q.clearLayers(); X.P = [];
+  H.nz.forEach((n) => { const R = H.R.filter((r) => r.n.ism === n.ism && r.geo); if (!R.length) return; const G = R.map((r) => [r.lat, r.lon]); X.P.push(...G);
+    window.L.polyline(G, { color: n.rang, weight: 6, opacity: .85 }).addTo(X.q);
+    R.forEach((r, i) => window.L.circleMarker(G[i], { radius: i === R.length - 1 ? 15 : 10, color: "#001431", weight: 2, fillColor: n.rang, fillOpacity: 1 }).addTo(X.q)
+      .bindPopup(`<div style="font-size:24px;line-height:1.4;color:#001431"><b>${esc(n.ism)}</b><br>🕒 ${p2(r.v.getHours())}:${p2(r.v.getMinutes())}${r.r ? " · 📷 rasm bor" : ""}</div>`, { maxWidth: 420, autoPan: false })); });
+  if (yangi || !X.qol) nzHammasi();
 }
+function nzHammasi() {   // hamma nuqtani ko'rsatish
+  const X = nzXarita; if (!X.m) return; X.qol = false; X.oz = true;
+  if (X.P.length) X.m.fitBounds(X.P, { padding: [50, 50], maxZoom: 14, animate: false }); else X.m.setView([40.09, 64.57], 10, { animate: false });
+  X.oz = false;
+}
+function nzZoom(d) { const X = nzXarita; if (X.m) { X.qol = true; X.m.setZoom(X.m.getZoom() + d); } }
 
 // ---------------- 🔧 Umumiy (to'rttala bo'lim bir qarashda) va bosh ekrandagi qator
 function chizTex() {
