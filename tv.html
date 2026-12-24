@@ -1417,7 +1417,7 @@ function chizOlt() {
 
 // ---------------- 📶 Avariyalar. Qator: [ID, tur (BS/MSAN/OLT/Q), tuman, obyekt, izoh, sabab, muhimlik, boshlandi, tugadi, davom (s), ATS, qo'lda]
 const BS_TUR = { BS: "🗼 BS", MSAN: "☎️ MSAN", OLT: "🔆 OLT", Q: "🔧 Qurilma" };
-function bsGuruh(tur, sabab) { const s = String(sabab || "").toLowerCase(); return tur !== "BS" || s.includes("сервис") ? "servis" : s.includes("электропит") ? "elektr" : "boshqa"; }
+function bsGuruh(tur, sabab) { const s = String(sabab || "").toLowerCase(); return s.includes("сервис") ? "servis" : s.includes("электропит") ? "elektr" : tur === "BS" ? "boshqa" : "servis"; }   // OLT/MSAN: "220V ..." — elektr, qolgani — javob bermayapti (servis)
 const BS_G = { servis: ["📵 Servis yo'q", QIZIL], elektr: ["⚡ Elektr yo'q", SARIQ], boshqa: ["🔧 Boshqa", XIRA] };
 function bsVaqt(s) { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : null; }
 const p2 = (x) => String(x).padStart(2, "0"), bsVaqtM = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -1425,7 +1425,7 @@ function bsDv(s) { s = Math.max(0, Math.round(s || 0)); const k = Math.floor(s /
 function bsHisob() {
   const S = TXS.bs; if (!S.d || !S.d.bor) return null; if (S.h) return S.h;
   const H = bsVaqt(S.d.hozir) || new Date(), { k: K } = sq();
-  const L = (S.d.rows || []).map((x) => { const b = bsVaqt(x[7]), t = bsVaqt(x[8]), tur = BS_TUR[x[1]] ? String(x[1]) : "Q"; return { tur, tm: String(x[2] || "Boshqa"), ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), b, t, g: bsGuruh(tur, x[5]), dv: b ? Math.max(0, ((t || H) - b) / 1000) : 0 }; }).filter((r) => r.b);
+  const L = (S.d.rows || []).map((x) => { const b = bsVaqt(x[7]), t = bsVaqt(x[8]), tur = BS_TUR[x[1]] ? String(x[1]) : "Q"; return { tur, tm: String(x[2] || "Boshqa"), ob: String(x[3] || ""), izoh: String(x[4] || ""), sabab: String(x[5] || ""), b, t, g: bsGuruh(tur, /^\s*220\s*V/i.test(x[3]) ? "электропитание" : x[5]), dv: b ? Math.max(0, ((t || H) - b) / 1000) : 0 }; }).filter((r) => r.b);
   const yig = (A) => { const s = A.filter((r) => r.g === "servis"), y = s.filter((r) => r.t); return { n: A.length, bu: A.filter((r) => r.b.getDate() === K).length, s: s.length, e: A.filter((r) => r.g === "elektr").length, och: A.filter((r) => !r.t).length, dv: s.reduce((a, r) => a + r.dv, 0), ort: y.length ? y.reduce((a, r) => a + r.dv, 0) / y.length : 0 }; };
   const m = {}; L.forEach((r) => { const o = m[r.ob] || (m[r.ob] = { ob: r.ob, izoh: r.izoh, tm: r.tm, tur: r.tur, n: 0, s: 0, e: 0, dv: 0, ed: 0 }); o.n++; if (r.g === "servis") { o.s++; o.dv += r.dv; } if (r.g === "elektr") { o.e++; o.ed += r.dv; } });
   const tart = { servis: 0, elektr: 1, boshqa: 2 };
