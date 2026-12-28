@@ -1485,7 +1485,7 @@ function nzHisob() {
   nz.forEach((n) => n.ids.forEach((i) => (kim[i] = n)));
   const R = (d.rows || []).map((x) => { const v = bsVaqt(x[1]), n = kim[String(x[2])], lat = parseFloat(x[6]), lon = parseFloat(x[7]), geo = isFinite(lat) && isFinite(lon); if (!v || !n) return null;
     const m = nzMarkaz(n.tm), t = String(x[10] || "").match(/^(\d{2})\.(\d{2})/), shub = String(x[9]) === "1" ? "forward" : t && !(+t[1] === v.getDate() && +t[2] === v.getMonth() + 1) ? "eski rasm" : geo && m && nzKm(m[0], m[1], lat, lon) > NZ_UZOQ ? "tumandan uzoq" : "";
-    return { n, v, kun: v.getDate(), soat: v.getHours(), r: (+x[4] || 0) + (+x[5] || 0), geo, lat, lon, shub }; }).filter(Boolean).sort((a, b) => a.v - b.v);
+    return { n, v, kun: v.getDate(), soat: v.getHours(), r: (+x[4] || 0) + (+x[5] || 0), geo, lat, lon, shub }; }).filter((r) => r && (r.r || r.geo))   /* oddiy matn («Тушунарли») — hisobot emas */.sort((a, b) => a.v - b.v);
   const ix = {}; R.forEach((r) => { const k = `${r.n.ism}|${r.kun}|${r.soat}`; (ix[k] = ix[k] || []).push(r); });
   const soatlar = (k) => dam.has(`${Y}-${p2(O)}-${p2(k)}`) ? [] : ((d.soatlar || NZ_SOAT)[new Date(Y, O - 1, k).getDay()] || []), tugadi = (k, s) => new Date(Y, O - 1, k, s + 1) <= H;
   const holat = (i, k, s) => { const A = ix[`${i}|${k}|${s}`]; return !A ? "yoq" : A.some((r) => r.r) && A.some((r) => r.geo) ? "ok" : "qisman"; };
